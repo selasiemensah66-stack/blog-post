@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+api/node_modules/
+client/node_modules/
+
+# Builds
+client/dist/
+api-old-express/
+
+# Env (secrets!)
+.env
+client/.env
+api/.env
+.env.local
+
+# Lambda zips
+*.zip
+lambda-temp/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
