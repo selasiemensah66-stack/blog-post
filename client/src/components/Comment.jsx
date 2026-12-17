@@ -1,4 +1,5 @@
-import moment from 'moment'; // Importing moment.js for date formatting.
+import moment from 'moment';
+import { apiGet } from '../lib/api.js'; // Importing moment.js for date formatting.
 import { useEffect, useState } from 'react'; // Importing React hooks for state and lifecycle management.
 import { FaThumbsUp } from 'react-icons/fa'; // Importing thumbs up icon from react-icons.
 import { useSelector } from 'react-redux'; // Importing useSelector to access the Redux store state.
@@ -16,17 +17,15 @@ export default function Comment({ comment, onLike, onEdit, onDelete }) {
   useEffect(() => {
     const getUser = async () => {
       try {
-        const res = await fetch(`/api/user/${comment.userId}`); // Fetching user data based on userId from the comment.
-        const data = await res.json(); // Parsing the response to JSON.
-        if (res.ok) {
-          setUser(data); // If the fetch is successful, update the user state with the fetched data.
-        }
+        const data = await apiGet(`/api/user/${comment.userId}`);
+        setUser(data || {});
       } catch (error) {
-        console.log(error.message); // Logging any errors that occur during the fetch.
+        // user record may not exist in Users table yet — fall back to anonymous
+        setUser({});
       }
     };
-    getUser(); // Calling the function to fetch user data.
-  }, [comment]); // Dependency array includes comment to refetch when the comment prop changes.
+    getUser();
+  }, [comment]);
 
   // Function to initiate editing of the comment.
   const handleEdit = () => {
@@ -63,7 +62,7 @@ export default function Comment({ comment, onLike, onEdit, onDelete }) {
         <img
           className='w-10 h-10 rounded-full bg-gray-200'
           src={user.profilePicture} // Display user's profile picture.
-          alt={user.username} // Alt text for accessibility.
+          alt={user.username || "user"} // Alt text for accessibility.
         />
       </div>
       <div className='flex-1'> 
