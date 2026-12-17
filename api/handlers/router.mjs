@@ -9,6 +9,11 @@ import { handler as updateUser } from "./updateUser.mjs";
 import { handler as getUsers } from "./getUsers.mjs";
 import { handler as deleteUser } from "./deleteUser.mjs";
 import { handler as presignUpload } from "./presignUpload.mjs";
+import { handler as editComment } from "./editComment.mjs";
+import { handler as deleteComment } from "./deleteComment.mjs";
+import { handler as getAllComments } from "./getAllComments.mjs";
+import { handler as deletePost } from "./deletePost.mjs";
+import { handler as updatePost } from "./updatePost.mjs";
 
 const routes = [
   { method: "GET",    path: /^\/api\/post\/getposts$/,                        fn: getPosts },
@@ -21,6 +26,11 @@ const routes = [
   { method: "PUT",    path: /^\/api\/user\/update\/([^/]+)$/,                  fn: updateUser, param: "userId" },
   { method: "DELETE", path: /^\/api\/user\/delete\/([^/]+)$/,                  fn: deleteUser, param: "userId" },
   { method: "POST",   path: /^\/api\/upload\/presign$/,                        fn: presignUpload },
+  { method: "PUT",    path: /^\\/api\\/comment\\/editComment\\/([^/]+)$/,   fn: editComment, param: "commentId" },
+  { method: "DELETE", path: /^\\/api\\/comment\\/deleteComment\\/([^/]+)$/, fn: deleteComment, param: "commentId" },
+  { method: "GET",    path: /^\\/api\\/comment\\/getcomments$/,           fn: getAllComments },
+  { method: "DELETE", path: /^\\/api\\/post\\/deletepost\\/([^/]+)\\/([^/]+)$/, fn: deletePost, param: "postId" },
+  { method: "PUT",    path: /^\\/api\\/post\\/updatepost\\/([^/]+)\\/([^/]+)$/, fn: updatePost, param: "postId" },
 ];
 
 export const handler = async (event) => {

@@ -8,9 +8,8 @@ import { apiGet, apiDelete } from "../lib/api.js";
 export default function DashPosts() {
   const { currentUser } = useSelector((state) => state.user);
   const [userPosts, setUserPosts] = useState([]);
-  const [showMore, setShowMore] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  const [postIdToDelete, setPostIdToDelete] = useState("");
+  const [postToDelete, setPostToDelete] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const loadPosts = async () => {
@@ -19,7 +18,6 @@ export default function DashPosts() {
     try {
       const data = await apiGet("/api/post/getposts?limit=50");
       setUserPosts(data.posts || []);
-      setShowMore(false);
     } catch (e) {
       console.log("DashPosts:", e.message);
     } finally {
@@ -29,13 +27,14 @@ export default function DashPosts() {
 
   useEffect(() => {
     loadPosts();
-  }, [currentUser?._id, currentUser?.isAdmin]);
+  }, [currentUser?.userId, currentUser?.isAdmin]);
 
   const handleDeletePost = async () => {
     setShowModal(false);
+    if (!postToDelete) return;
     try {
-      await apiDelete(`/api/post/deletepost/${postIdToDelete}/${currentUser._id}`);
-      setUserPosts((prev) => prev.filter((p) => (p.postId || p._id) !== postIdToDelete));
+      await apiDelete(`/api/post/deletepost/${postToDelete.postId}/${currentUser.userId}`);
+      setUserPosts((prev) => prev.filter((p) => p.postId !== postToDelete.postId));
     } catch (e) {
       console.log("Delete failed:", e.message);
     }
@@ -43,50 +42,35 @@ export default function DashPosts() {
 
   return (
     <div className="table-auto overflow-x-scroll md:mx-auto p-3">
-      {loading ? (
-        <p>Loading posts...</p>
-      ) : userPosts.length === 0 ? (
-        <p>No posts yet.</p>
-      ) : (
-        <>
-          <Table hoverable className="shadow-md">
-            <Table.Head>
-              <Table.HeadCell>Date created</Table.HeadCell>
-              <Table.HeadCell>Post image</Table.HeadCell>
-              <Table.HeadCell>Post title</Table.HeadCell>
-              <Table.HeadCell>Category</Table.HeadCell>
-              <Table.HeadCell>Delete</Table.HeadCell>
-              <Table.HeadCell>Edit</Table.HeadCell>
-            </Table.Head>
-            <Table.Body className="divide-y">
-              {userPosts.map((post) => {
-                const pid = post.postId || post._id;
-                return (
-                  <Table.Row key={pid} className="bg-white dark:border-gray-700 dark:bg-gray-800">
-                    <Table.Cell>{post.createdAt ? new Date(post.createdAt).toLocaleDateString() : "-"}</Table.Cell>
-                    <Table.Cell>
-                      <Link to={`/post/${post.slug}`}>
-                        <img src={post.image} alt={post.title} className="w-20 h-10 object-cover bg-gray-500" />
-                      </Link>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Link className="font-medium text-gray-900 dark:text-white" to={`/post/${post.slug}`}>{post.title}</Link>
-                    </Table.Cell>
-                    <Table.Cell>{post.category}</Table.Cell>
-                    <Table.Cell>
-                      <span onClick={() => { setShowModal(true); setPostIdToDelete(pid); }} className="font-medium text-red-500 hover:underline cursor-pointer">Delete</span>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Link className="text-teal-500 hover:underline" to={`/update-post/${pid}`}>Edit</Link>
-                    </Table.Cell>
-                  </Table.Row>
-                );
-              })}
-            </Table.Body>
-          </Table>
-        </>
+      {loading ? <p>Loading posts...</p> : userPosts.length === 0 ? <p>No posts yet.</p> : (
+        <Table hoverable className="shadow-md">
+          <Table.Head>
+            <Table.HeadCell>Date created</Table.HeadCell>
+            <Table.HeadCell>Post image</Table.HeadCell>
+            <Table.HeadCell>Post title</Table.HeadCell>
+            <Table.HeadCell>Category</Table.HeadCell>
+            <Table.HeadCell>Delete</Table.HeadCell>
+            <Table.HeadCell>Edit</Table.HeadCell>
+          </Table.Head>
+          <Table.Body className="divide-y">
+            {userPosts.map((post) => (
+              <Table.Row key={post.postId} className="bg-white dark:border-gray-700 dark:bg-gray-800">
+                <Table.Cell>{post.createdAt ? new Date(post.createdAt).toLocaleDateString() : "-"}</Table.Cell>
+                <Table.Cell>
+                  <Link to={`/post/${post.slug}`}><img src={post.image} alt={post.title} className="w-20 h-10 object-cover bg-gray-500" /></Link>
+                </Table.Cell>
+                <Table.Cell><Link className="font-medium text-gray-900 dark:text-white" to={`/post/${post.slug}`}>{post.title}</Link></Table.Cell>
+                <Table.Cell>{post.category}</Table.Cell>
+                <Table.Cell>
+                  <span onClick={() => { setShowModal(true); setPostToDelete(post); }}
+                    className="font-medium text-red-500 hover:underline cursor-pointer">Delete</span>
+                </Table.Cell>
+                <Table.Cell><Link className="text-teal-500 hover:underline" to={`/update-post/${post.postId}`}>Edit</Link></Table.Cell>
+              </Table.Row>
+            ))}
+          </Table.Body>
+        </Table>
       )}
-
       <Modal show={showModal} onClose={() => setShowModal(false)} popup size="md">
         <Modal.Header />
         <Modal.Body>

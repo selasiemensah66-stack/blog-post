@@ -19,11 +19,7 @@ export default function CommentSection({ postId }) {
     e.preventDefault();
     if (comment.length > 200) return;
     try {
-      const data = await apiPost("/api/comment/create", {
-        content: comment,
-        postId,
-        userId: currentUser._id,
-      });
+      const data = await apiPost("/api/comment/create", { content: comment, postId });
       setComment("");
       setCommentError(null);
       setComments([data, ...comments]);
@@ -36,38 +32,30 @@ export default function CommentSection({ postId }) {
     const getComments = async () => {
       try {
         const data = await apiGet(`/api/comment/getPostComments/${postId}`);
-        setComments(data);
+        setComments(Array.isArray(data) ? data : []);
       } catch (error) {
         console.log(error.message);
       }
     };
-    getComments();
+    if (postId) getComments();
   }, [postId]);
 
   const handleLike = async (commentId) => {
     try {
       if (!currentUser) { navigate("/sign-in"); return; }
       const data = await apiPut(`/api/comment/likeComment/${commentId}?postId=${postId}`);
-      setComments(
-        comments.map((c) =>
-          c.commentId === commentId || c._id === commentId
-            ? { ...c, likes: data.likes, numberOfLikes: data.likes.length }
-            : c
-        )
-      );
+      setComments(comments.map((c) =>
+        c.commentId === commentId ? { ...c, likes: data.likes, numberOfLikes: data.likes.length } : c
+      ));
     } catch (error) {
       console.log(error.message);
     }
   };
 
-  const handleEdit = async (comment, editedContent) => {
-    setComments(
-      comments.map((c) =>
-        (c.commentId === comment.commentId || c._id === comment._id)
-          ? { ...c, content: editedContent }
-          : c
-      )
-    );
+  const handleEdit = (comment, editedContent) => {
+    setComments(comments.map((c) =>
+      c.commentId === comment.commentId ? { ...c, content: editedContent } : c
+    ));
   };
 
   const handleDelete = async (commentId) => {
@@ -75,7 +63,7 @@ export default function CommentSection({ postId }) {
     try {
       if (!currentUser) { navigate("/sign-in"); return; }
       await apiDelete(`/api/comment/deleteComment/${commentId}?postId=${postId}`);
-      setComments(comments.filter((c) => (c.commentId !== commentId && c._id !== commentId)));
+      setComments(comments.filter((c) => c.commentId !== commentId));
     } catch (error) {
       console.log(error.message);
     }
@@ -86,9 +74,7 @@ export default function CommentSection({ postId }) {
       {currentUser ? (
         <div className="flex items-center gap-1 my-5 text-gray-500 text-sm">
           <p>Signed in as:</p>
-          <Link to={"/dashboard?tab=profile"} className="text-xs text-cyan-600 hover:underline">
-            @{currentUser.username}
-          </Link>
+          <Link to={"/dashboard?tab=profile"} className="text-xs text-cyan-600 hover:underline">@{currentUser.username}</Link>
         </div>
       ) : (
         <div className="text-sm text-teal-500 my-5 flex gap-1">
@@ -98,13 +84,8 @@ export default function CommentSection({ postId }) {
       )}
       {currentUser && (
         <form onSubmit={handleSubmit} className="border border-teal-500 rounded-md p-3">
-          <Textarea
-            placeholder="Add a comment..."
-            rows="3"
-            maxLength="200"
-            onChange={(e) => setComment(e.target.value)}
-            value={comment}
-          />
+          <Textarea placeholder="Add a comment..." rows="3" maxLength="200"
+            onChange={(e) => setComment(e.target.value)} value={comment} />
           <div className="flex justify-between items-center mt-5">
             <p className="text-gray-500 text-xs">{200 - comment.length} characters remaining</p>
             <Button outline gradientDuoTone="purpleToBlue" type="submit">Submit</Button>
@@ -121,13 +102,8 @@ export default function CommentSection({ postId }) {
             <div className="border border-gray-400 py-1 px-2 rounded-sm"><p>{comments.length}</p></div>
           </div>
           {comments.map((c) => (
-            <Comment
-              key={c.commentId || c._id}
-              comment={c}
-              onLike={handleLike}
-              onEdit={handleEdit}
-              onDelete={(id) => { setShowModal(true); setCommentToDelete(id); }}
-            />
+            <Comment key={c.commentId} comment={c} onLike={handleLike} onEdit={handleEdit}
+              onDelete={(id) => { setShowModal(true); setCommentToDelete(id); }} />
           ))}
         </>
       )}
@@ -136,9 +112,7 @@ export default function CommentSection({ postId }) {
         <Modal.Body>
           <div className="text-center">
             <HiOutlineExclamationCircle className="h-14 w-14 text-gray-400 dark:text-gray-200 mb-4 mx-auto" />
-            <h3 className="mb-5 text-lg text-gray-500 dark:text-gray-400">
-              Are you sure you want to delete this comment?
-            </h3>
+            <h3 className="mb-5 text-lg text-gray-500 dark:text-gray-400">Are you sure you want to delete this comment?</h3>
             <div className="flex justify-center gap-4">
               <Button color="failure" onClick={() => handleDelete(commentToDelete)}>Yes, I&apos;m sure</Button>
               <Button color="gray" onClick={() => setShowModal(false)}>No, cancel</Button>
