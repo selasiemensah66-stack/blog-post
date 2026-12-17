@@ -1,8 +1,9 @@
 {
   "name": "blog-post",
   "deploy": {
-    "install": "npm ci --prefix client",
-    "build": "npm run build --prefix client",
-    "output_directory": "client/dist"
-  }
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  "spa_fallback": "/index.html"
 }
