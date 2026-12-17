@@ -53,7 +53,7 @@ export default function DashProfile() {
       return;
     }
     try {
-      const data = await apiPut(`/api/user/update/${currentUser._id}`, formData);
+      const data = await apiPut(`/api/user/update/${currentUser.userId}`, formData);
       dispatch(updateSuccess(data));
       setUpdateSuccessMsg("Profile updated successfully");
     } catch (err) {
@@ -64,7 +64,7 @@ export default function DashProfile() {
   const handleDeleteUser = async () => {
     setShowModal(false);
     try {
-      await apiDelete(`/api/user/delete/${currentUser._id}`);
+      await apiDelete(`/api/user/delete/${currentUser.userId}`);
       navigate("/sign-in");
     } catch (err) {
       setUpdateError(err.message || "Delete failed");
