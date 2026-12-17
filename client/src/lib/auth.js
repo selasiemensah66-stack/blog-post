@@ -29,12 +29,24 @@ export async function getSessionUser() {
     const user = await getCurrentUser();
     const session = await fetchAuthSession();
     const groups = session.tokens?.accessToken?.payload?.["cognito:groups"] || [];
-    return {
+    const base = {
       userId: user.userId,
       email: user.signInDetails?.loginId || user.username,
       username: user.username,
       isAdmin: Array.isArray(groups) && groups.includes("admin"),
     };
+    // Merge DynamoDB profile fields (profilePicture, username override, etc.)
+    try {
+      const res = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/user/${base.userId}`,
+        { headers: {} }
+      );
+      if (res.ok) {
+        const dbUser = await res.json();
+        return { ...base, ...dbUser };
+      }
+    } catch {}
+    return base;
   } catch {
     return null;
   }

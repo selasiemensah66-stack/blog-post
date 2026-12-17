@@ -29,6 +29,12 @@ export default function DashProfile() {
       const { url } = await uploadToS3(file);
       setImageFileUrl(url);
       setFormData((d) => ({ ...d, profilePicture: url }));
+      // Persist immediately so a refresh keeps the image
+      const updated = await apiPut(`/api/user/update/${currentUser.userId}`, {
+        profilePicture: url,
+      });
+      dispatch(updateSuccess({ ...currentUser, ...updated }));
+      setUpdateSuccessMsg("Profile picture saved");
     } catch (err) {
       setUploadError(err.message || "Image upload failed");
     } finally {
