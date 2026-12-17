@@ -1,0 +1,8 @@
+{
+  "name": "blog-post",
+  "deploy": {
+    "install": "npm ci --prefix client",
+    "build": "npm run build --prefix client",
+    "output_directory": "client/dist"
+  }
+}
