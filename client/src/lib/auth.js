@@ -43,7 +43,7 @@ export async function getSessionUser() {
       );
       if (res.ok) {
         const dbUser = await res.json();
-        return { ...base, ...dbUser };
+        return { ...dbUser, ...base, isAdmin: base.isAdmin };
       }
     } catch {}
     return base;
