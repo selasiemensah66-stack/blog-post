@@ -1,5 +1,19 @@
 import { Amplify } from "aws-amplify";
 
+// Cookie-based storage shared across *.oswaldmens.com subdomains
+const cookieStorage = {
+  getItem(key) {
+    const match = document.cookie.match(new RegExp("(^| )" + key + "=([^;]+)"));
+    return match ? decodeURIComponent(match[2]) : null;
+  },
+  setItem(key, value) {
+    document.cookie = key + "=" + encodeURIComponent(value) + "; path=/; domain=.oswaldmens.com; secure; samesite=lax";
+  },
+  removeItem(key) {
+    document.cookie = key + "=; path=/; domain=.oswaldmens.com; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  },
+};
+
 export function configureAmplify() {
   Amplify.configure({
     Auth: {
