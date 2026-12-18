@@ -25,7 +25,7 @@ export default function SignIn() {
 
       if (user && user.isAdmin) {
         if (host !== adminHost && host !== "localhost") {
-          window.location.replace((import.meta.env.VITE_ADMIN_URL || "https://admin.oswaldmens.com") + "/dashboard?tab=dash");
+          window.location.href = (import.meta.env.VITE_ADMIN_URL || "https://admin.oswaldmens.com") + "/dashboard?tab=dash";
           return;
         }
         navigate("/dashboard?tab=dash");
@@ -33,7 +33,7 @@ export default function SignIn() {
       }
 
       if (host !== userHost && host !== "localhost") {
-        window.location.replace((import.meta.env.VITE_USER_URL || "https://user.oswaldmens.com") + "/dashboard?tab=profile");
+        window.location.href = (import.meta.env.VITE_USER_URL || "https://user.oswaldmens.com") + "/dashboard?tab=profile";
         return;
       }
       navigate("/dashboard?tab=profile");
