@@ -19,11 +19,25 @@ export default function SignIn() {
     try {
       await login(form.email, form.password);
       const user = await dispatch(loadUser()).unwrap();
+      const host = window.location.hostname;
+      const adminHost = new URL(import.meta.env.VITE_ADMIN_URL).hostname;
+      const userHost = new URL(import.meta.env.VITE_USER_URL).hostname;
+
       if (user && user.isAdmin) {
+        // Admin on the wrong subdomain: sign out and send to admin sign-in page
+        if (host !== adminHost && host !== "localhost") {
+          setError("Admin accounts must sign in at " + import.meta.env.VITE_ADMIN_URL + "/sign-in");
+          return;
+        }
         navigate("/dashboard?tab=dash");
-      } else {
-        navigate("/dashboard?tab=profile");
+        return;
       }
+
+      if (host !== userHost && host !== "localhost") {
+        setError("Users must sign in at " + import.meta.env.VITE_USER_URL + "/sign-in");
+        return;
+      }
+      navigate("/dashboard?tab=profile");
     } catch (err) {
       setError(err.message || "Sign in failed");
     } finally {
