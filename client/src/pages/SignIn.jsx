@@ -19,24 +19,11 @@ export default function SignIn() {
     try {
       await login(form.email, form.password);
       const user = await dispatch(loadUser()).unwrap();
-      const host = window.location.hostname;
-      const adminHost = new URL(import.meta.env.VITE_ADMIN_URL || "https://admin.oswaldmens.com").hostname;
-      const userHost = new URL(import.meta.env.VITE_USER_URL || "https://user.oswaldmens.com").hostname;
-
       if (user && user.isAdmin) {
-        if (host !== adminHost && host !== "localhost") {
-          window.location.href = (import.meta.env.VITE_ADMIN_URL || "https://admin.oswaldmens.com") + "/dashboard?tab=dash";
-          return;
-        }
         navigate("/dashboard?tab=dash");
-        return;
+      } else {
+        navigate("/dashboard?tab=profile");
       }
-
-      if (host !== userHost && host !== "localhost") {
-        window.location.href = (import.meta.env.VITE_USER_URL || "https://user.oswaldmens.com") + "/dashboard?tab=profile";
-        return;
-      }
-      navigate("/dashboard?tab=profile");
     } catch (err) {
       setError(err.message || "Sign in failed");
     } finally {
