@@ -26,7 +26,7 @@ export default function SignIn() {
       if (user && user.isAdmin) {
         // Admin on the wrong subdomain: sign out and send to admin sign-in page
         if (host !== adminHost && host !== "localhost") {
-          setError("Admin accounts must sign in at " + import.meta.env.VITE_ADMIN_URL + "/sign-in");
+          window.location.replace((import.meta.env.VITE_ADMIN_URL || "https://admin.oswaldmens.com") + "/sign-in");
           return;
         }
         navigate("/dashboard?tab=dash");
@@ -34,7 +34,7 @@ export default function SignIn() {
       }
 
       if (host !== userHost && host !== "localhost") {
-        setError("Users must sign in at " + import.meta.env.VITE_USER_URL + "/sign-in");
+        window.location.replace((import.meta.env.VITE_USER_URL || "https://user.oswaldmens.com") + "/sign-in");
         return;
       }
       navigate("/dashboard?tab=profile");
