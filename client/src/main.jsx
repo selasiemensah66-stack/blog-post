@@ -7,9 +7,11 @@ import App from "./App.jsx";
 import store from "./redux/store.js";
 import ThemeProvider from "./components/ThemeProvider.jsx";
 import { configureAmplify } from "./lib/amplify.js";
+import { restoreTokensFromCookie } from "./lib/auth.js";
 import "./index.css";
 
 configureAmplify();
+restoreTokensFromCookie();
 
 const persistor = persistStore(store);
 
