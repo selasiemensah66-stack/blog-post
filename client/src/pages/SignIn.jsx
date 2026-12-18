@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert, Button, Label, TextInput } from "flowbite-react";
 import { login } from "../lib/auth.js";
@@ -19,20 +19,11 @@ export default function SignIn() {
     try {
       await login(form.email, form.password);
       const user = await dispatch(loadUser()).unwrap();
-      const host = window.location.hostname;
       if (user && user.isAdmin) {
-        if (host !== "admin.oswaldmens.com") {
-          window.location.href = "https://admin.oswaldmens.com/dashboard?tab=dash";
-          return;
-        }
         navigate("/dashboard?tab=dash");
-        return;
+      } else {
+        navigate("/dashboard?tab=profile");
       }
-      if (host !== "user.oswaldmens.com") {
-        window.location.href = "https://user.oswaldmens.com/dashboard?tab=profile";
-        return;
-      }
-      navigate("/dashboard?tab=profile");
     } catch (err) {
       setError(err.message || "Sign in failed");
     } finally {
