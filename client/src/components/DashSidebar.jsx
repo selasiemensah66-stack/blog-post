@@ -31,7 +31,7 @@ export default function DashSidebar() { // Define the DashSidebar component, whi
   }, [location.search]); // The useEffect hook depends on 'location.search', so it runs whenever the URL's query string changes.
 
   const handleSignout = async () => {
-    try { await logout(); dispatch(signoutSuccess()); window.location.href = import.meta.env.VITE_MARKETING_URL + "/sign-in"; } catch (e) { console.log(e.message); }
+    try { await logout(); dispatch(signoutSuccess()); window.location.href = (import.meta.env.VITE_MARKETING_URL || "https://oswaldmens.com") + "/sign-in"; } catch (e) { console.log(e.message); }
   };
 
   return ( // The return statement defines the JSX to render for this component.

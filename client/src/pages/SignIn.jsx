@@ -20,8 +20,8 @@ export default function SignIn() {
       await login(form.email, form.password);
       const user = await dispatch(loadUser()).unwrap();
       const host = window.location.hostname;
-      const adminHost = new URL(import.meta.env.VITE_ADMIN_URL).hostname;
-      const userHost = new URL(import.meta.env.VITE_USER_URL).hostname;
+      const adminHost = (import.meta.env.VITE_ADMIN_URL ? new URL(import.meta.env.VITE_ADMIN_URL).hostname : "admin.oswaldmens.com");
+      const userHost = (import.meta.env.VITE_USER_URL ? new URL(import.meta.env.VITE_USER_URL).hostname : "user.oswaldmens.com");
 
       if (user && user.isAdmin) {
         // Admin on the wrong subdomain: sign out and send to admin sign-in page

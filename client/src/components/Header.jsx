@@ -35,7 +35,7 @@ export default function Header() {
 
   // Function to handle user sign-out.
   const handleSignout = async () => {
-    try { await logout(); dispatch(signoutSuccess()); window.location.href = import.meta.env.VITE_MARKETING_URL + "/sign-in"; } catch (e) { console.log(e.message); }
+    try { await logout(); dispatch(signoutSuccess()); window.location.href = (import.meta.env.VITE_MARKETING_URL || "https://oswaldmens.com") + "/sign-in"; } catch (e) { console.log(e.message); }
   };
 
   // Function to handle the search form submission.
