@@ -20,13 +20,12 @@ export default function SignIn() {
       await login(form.email, form.password);
       const user = await dispatch(loadUser()).unwrap();
       const host = window.location.hostname;
-      const adminHost = (import.meta.env.VITE_ADMIN_URL ? new URL(import.meta.env.VITE_ADMIN_URL).hostname : "admin.oswaldmens.com");
-      const userHost = (import.meta.env.VITE_USER_URL ? new URL(import.meta.env.VITE_USER_URL).hostname : "user.oswaldmens.com");
+      const adminHost = new URL(import.meta.env.VITE_ADMIN_URL || "https://admin.oswaldmens.com").hostname;
+      const userHost = new URL(import.meta.env.VITE_USER_URL || "https://user.oswaldmens.com").hostname;
 
       if (user && user.isAdmin) {
-        // Admin on the wrong subdomain: sign out and send to admin sign-in page
         if (host !== adminHost && host !== "localhost") {
-          window.location.replace((import.meta.env.VITE_ADMIN_URL || "https://admin.oswaldmens.com") + "/sign-in");
+          window.location.replace((import.meta.env.VITE_ADMIN_URL || "https://admin.oswaldmens.com") + "/dashboard?tab=dash");
           return;
         }
         navigate("/dashboard?tab=dash");
@@ -34,7 +33,7 @@ export default function SignIn() {
       }
 
       if (host !== userHost && host !== "localhost") {
-        window.location.replace((import.meta.env.VITE_USER_URL || "https://user.oswaldmens.com") + "/sign-in");
+        window.location.replace((import.meta.env.VITE_USER_URL || "https://user.oswaldmens.com") + "/dashboard?tab=profile");
         return;
       }
       navigate("/dashboard?tab=profile");
