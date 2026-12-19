@@ -34,9 +34,9 @@ const routes = [
   { method: "DELETE", re: /^\/api\/post\/deletepost\/([^/]+)\/([^/]+)$/,    fn: deletePost,       param: "postId",  param2: "userId" },
   { method: "PUT",    re: /^\/api\/post\/updatepost\/([^/]+)\/([^/]+)$/,    fn: updatePost,       param: "postId",  param2: "userId" },
   { method: "POST",   re: /^\/api\/upload\/presign$/,                       fn: presignUpload },
-  { method: "POST",   re: /^\\/api\\/auth\\/set-cookie$/,   fn: setSessionCookie },
-  { method: "POST",   re: /^\\/api\\/auth\\/clear-cookie$/, fn: clearSessionCookie },
-  { method: "GET",    re: /^\\/api\\/auth\\/session$/,      fn: getSession },
+  { method: "POST",   re: /^\/api\/auth\/set-cookie$/,   fn: setSessionCookie },
+  { method: "POST",   re: /^\/api\/auth\/clear-cookie$/, fn: clearSessionCookie },
+  { method: "GET",    re: /^\/api\/auth\/session$/,      fn: getSession },
 ];
 
 const CORS_ORIGIN = process.env.CORS_ORIGIN || "https://blog-post.amplify.app";
