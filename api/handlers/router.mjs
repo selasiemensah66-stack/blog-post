@@ -1,4 +1,4 @@
-﻿import { ok, error } from "../lib/response.mjs";
+import { ok, error } from "../lib/response.mjs";
 import { handler as getPosts } from "./getPosts.mjs";
 import { handler as createPost } from "./createPost.mjs";
 import { handler as getComments } from "./getComments.mjs";
@@ -14,6 +14,9 @@ import { handler as deleteUser } from "./deleteUser.mjs";
 import { handler as deletePost } from "./deletePost.mjs";
 import { handler as updatePost } from "./updatePost.mjs";
 import { handler as presignUpload } from "./presignUpload.mjs";
+import { handler as setSessionCookie } from "./setSessionCookie.mjs";
+import { handler as clearSessionCookie } from "./clearSessionCookie.mjs";
+import { handler as getSession } from "./getSession.mjs";
 
 const routes = [
   { method: "GET",    re: /^\/api\/post\/getposts$/,                        fn: getPosts },
@@ -31,6 +34,9 @@ const routes = [
   { method: "DELETE", re: /^\/api\/post\/deletepost\/([^/]+)\/([^/]+)$/,    fn: deletePost,       param: "postId",  param2: "userId" },
   { method: "PUT",    re: /^\/api\/post\/updatepost\/([^/]+)\/([^/]+)$/,    fn: updatePost,       param: "postId",  param2: "userId" },
   { method: "POST",   re: /^\/api\/upload\/presign$/,                       fn: presignUpload },
+  { method: "POST",   re: /^\\/api\\/auth\\/set-cookie$/,   fn: setSessionCookie },
+  { method: "POST",   re: /^\\/api\\/auth\\/clear-cookie$/, fn: clearSessionCookie },
+  { method: "GET",    re: /^\\/api\\/auth\\/session$/,      fn: getSession },
 ];
 
 const CORS_ORIGIN = process.env.CORS_ORIGIN || "https://blog-post.amplify.app";

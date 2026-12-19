@@ -2,7 +2,16 @@ import { fetchAuthSession } from "aws-amplify/auth";
 
 const BASE = import.meta.env.VITE_API_URL;
 
+function getCookieToken() {
+  const m = document.cookie.match(/(^| )oswald_token=([^;]+)/);
+  return m ? decodeURIComponent(m[2]) : null;
+}
+
 async function authHeader() {
+  // Cookie first
+  const cookieToken = getCookieToken();
+  if (cookieToken) return { Authorization: `Bearer ${cookieToken}` };
+  // Fallback to Amplify
   try {
     const session = await fetchAuthSession();
     const token = session.tokens?.accessToken?.toString();
@@ -13,7 +22,7 @@ async function authHeader() {
 }
 
 export async function apiGet(path) {
-  const res = await fetch(`${BASE}${path}`, { headers: await authHeader() });
+  const res = await fetch(`${BASE}${path}`, { headers: await authHeader(), credentials: "include" });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.message || `GET ${path} failed`);
   return data;
@@ -24,6 +33,7 @@ export async function apiPost(path, body) {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(await authHeader()) },
     body: JSON.stringify(body),
+    credentials: "include",
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.message || `POST ${path} failed`);
@@ -35,6 +45,7 @@ export async function apiPut(path, body) {
     method: "PUT",
     headers: { "Content-Type": "application/json", ...(await authHeader()) },
     body: JSON.stringify(body ?? {}),
+    credentials: "include",
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.message || `PUT ${path} failed`);
@@ -45,13 +56,13 @@ export async function apiDelete(path) {
   const res = await fetch(`${BASE}${path}`, {
     method: "DELETE",
     headers: await authHeader(),
+    credentials: "include",
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.message || `DELETE ${path} failed`);
   return data;
 }
 
-// S3 upload via presigned URL
 export async function uploadToS3(file) {
   const presign = await apiPost("/api/upload/presign", {
     filename: file.name,
